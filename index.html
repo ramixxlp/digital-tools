@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensing Map Landscape (Model)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <section class="map-area" id="mapArea" aria-label="Map">
+
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="modeExplore" aria-pressed="true">Explore</button>
+      <button type="button" id="modeConnect" aria-pressed="false">Connect</button>
+      <button type="button" id="modeLiterature" aria-pressed="false">Literature</button>
+    </div>
+
+    <div class="tools" id="viewTools">
+      <label class="search"><span class="sr">Search methods</span><input type="search" id="search" placeholder="Search" autocomplete="off"></label>
+      <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+      <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+      <button type="button" id="fullscreen" aria-label="Full screen">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6V1h5M14 1h5v5M19 14v5h-5M6 19H1v-5"/></svg>
+      </button>
+    </div>
+
+    <div class="map-frame" id="mapFrame">
+      <div class="map-square" id="mapSquare">
+        <div class="map-zoom" id="mapZoom">
+          <svg class="map-base" id="mapBase" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+          <svg class="map-lines" id="mapLines" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+          <div class="map-dots" id="mapDots"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+    <div class="foot">
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="notice" id="notice" hidden></div>
+
+    <aside class="panel" id="panel" aria-hidden="true">
+      <div class="panel-body" id="panelBody"></div>
+    </aside>
+  </section>
+</div>
+
+<div class="drop" id="drop" hidden><p>Drop a CSV or Excel file to preview it on the map</p></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
