@@ -433,8 +433,19 @@
   const coupChip = (k) => `<span class="chip" style="background:${COUP[k].col};color:${COUP[k].ink}">${esc(COUP[k].label)}</span>`;
   const regLabel = (t) => t.registers.map((k) => REG[k].label).join(' + ');
   const toolChips = (t) => t.sectors.map((s) => chip(s, SEC[s].label)).join('') + t.registers.map((k) => chip(k, REG[k].label)).join('');
-  // Web addresses inside a reading become links; everything else stays plain text.
-  const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  // A reading with a web address becomes a link. "[text](address)" links that text; otherwise the
+  // reading itself links to the address, which is hidden along with any brackets around it, as in
+  // "Title (https://…)". An address on its own is shown as it is.
+  const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  function reading(s) {
+    const md = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/.exec(s);
+    if (md) return esc(s.slice(0, md.index)) + link(md[2], md[1]) + esc(s.slice(md.index + md[0].length));
+    const url = /[(<[]?(https?:\/\/[^\s<>]+[^\s<>.,;:)\]])[)>\]]?/.exec(s);
+    if (!url) return esc(s);
+    const text = (s.slice(0, url.index) + s.slice(url.index + url[0].length)).replace(/\s+/g, ' ').trim().replace(/[\s,;:|–—-]+$/, '');
+    return link(url[1], text || url[1]);
+  }
+  const biblioList = (refs) => `<ol class="biblio">${refs.map((b) => `<li><span>${reading(b)}</span></li>`).join('')}</ol>`;
 
   // On wide screens the panel stays open in Explore, showing the index when no method is open.
   // On phones it is a bottom sheet, so it only opens for a method.
@@ -474,6 +485,7 @@
       </div>
       ${rows.length ? `<div>${rows.map(([k, v]) => `<div class="row"><span class="lbl">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>` : ''}
       ${t.pov.length ? `<div class="pov"><strong>Points of view</strong>${t.pov.map((p) => `<div class="pov-line"><i style="background:${p.col || '#4A4A4A'}"></i><span>${p.label ? `<strong>${esc(p.label)}:</strong> ` : ''}${esc(p.text)}</span></div>`).join('')}</div>` : ''}
+      ${t.biblio.length ? `<div class="p-refs"><span class="lbl">Bibliography</span>${biblioList(t.biblio)}</div>` : ''}
     `;
   }
 
@@ -507,7 +519,7 @@
       ${S.lit.length ? `<div>${tools.map((t) => `<div class="lit-f"><span class="ix-num inf-${t.inference}">${esc(t.num)}</span><span>${esc(t.name)}</span>
         <button type="button" class="ix-x" data-act="lit-remove" data-id="${esc(t.id)}" aria-label="Remove ${esc(t.name)} from the filter">×</button></div>`).join('')}</div>`
         : ''}
-      ${refs.length ? `<ol class="biblio">${refs.map((b) => `<li>${linkify(b)}</li>`).join('')}</ol>`
+      ${refs.length ? biblioList(refs)
         : `<p class="p-text" style="color:#A6A6A6">No readings listed${S.lit.length ? ' for these methods' : ''} yet.</p>`}
     `;
   }
