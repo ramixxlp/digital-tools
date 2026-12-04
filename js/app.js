@@ -22,8 +22,8 @@
     { key: 'autonomous', label: 'Autonomous',      at: 240, col: '#283E95', ink: '#FFFFFF' },
     { key: 'orbital',    label: 'Orbital',         at: 280, col: '#283E95', ink: '#FFFFFF' },
     { key: 'crowd',      label: 'Crowd',           at: 320, col: '#D42A2F', ink: '#FFFFFF' },
-    // Predictions have no sensor. They share the Autonomous wedge: the furthest a programme can go without a body.
-    { key: 'none',       label: 'None (computed)', at: 240, col: '#C98BF2', ink: '#000000', unlabelled: true },
+    // Models have no sensor. They share the Autonomous wedge: the furthest a programme can go without a body.
+    { key: 'none',       label: 'None (modelled)', at: 240, col: '#C98BF2', ink: '#000000', unlabelled: true },
   ];
   const COUP = Object.fromEntries(COUPLINGS.map((c) => [c.key, c]));
   const SECTORS = [                    // who senses: the solid inner ring, chips and Points of view
@@ -48,7 +48,7 @@
     derived:   { label: 'Derived',               text: 'calculated by a known formula.' },
     inferred:  { label: 'Inferred by a machine', text: 'a model classifies or inverts.' },
     people:    { label: 'Inferred by people',    text: 'coded or judged by a researcher (found footage: people and machines).' },
-    predicted: { label: 'Predicted',             text: 'no sensor: data made from other data, beside Autonomous.' },
+    predicted: { label: 'Modelled',              text: 'no sensor: data made from other data, beside Autonomous.' },
   };
   // CSV column names (case-insensitive). Any other column is shown as an extra row in the panel.
   const COLS = {
@@ -175,10 +175,12 @@
       if (!registers.length) { issues.push(`Row ${line} (${name}): none of Matter, Form or Meaning is ticked; shown under Form.`); registers = ['form']; }
       // Inferred splits by who interprets: people (also people with machines) or a machine alone.
       const infText = get(r, 'inference').toLowerCase();
-      let inference = infText.startsWith('measured') ? 'direct' : ['direct', 'derived', 'inferred', 'predicted'].find((k) => infText.startsWith(k));
+      // "Modelled" (older files: "Predicted") is kept under the key predicted.
+      let inference = infText.startsWith('measured') ? 'direct' : /^model/.test(infText) ? 'predicted'
+        : ['direct', 'derived', 'inferred', 'predicted'].find((k) => infText.startsWith(k));
       if (inference === 'inferred' && /human|people|person/i.test(get(r, 'interp'))) inference = 'people';
       if (!inference) {
-        if (infText) issues.push(`Row ${line} (${name}): inference "${get(r, 'inference')}" is not Direct, Derived, Inferred or Predicted; shown as Direct.`);
+        if (infText) issues.push(`Row ${line} (${name}): inference "${get(r, 'inference')}" is not Direct, Derived, Inferred or Modelled; shown as Direct.`);
         inference = 'direct';
       }
       let id = slug(get(r, 'id') || name), k = 2;

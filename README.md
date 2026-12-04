@@ -37,9 +37,9 @@ Column names are matched without regard to case. Their order does not matter.
 | `What's being captured` | Description in the panel. |
 | `No.` | Optional. The label inside the circle, such as `12` or `P3`. Without it, methods are numbered in row order. |
 | `Body`, `Extended body`, `External sensor` | Who senses: shown as coloured tags in the panel. `TRUE`, `yes`, `x` or `1` counts as ticked. |
-| `Coupling` | Where the circles go around the map, comma-separated: `Body`, `Worn`, `Carried`, `Tethered`, `Piloted`, `Placed and left`, `Autonomous`, `Orbital`, `Crowd`, or `None (computed)`. A method gets one circle per coupling. `None (computed)` sits in the Autonomous wedge. Without this column, the Body / Extended body / External sensor ticks are used instead. |
+| `Coupling` | Where the circles go around the map, comma-separated: `Body`, `Worn`, `Carried`, `Tethered`, `Piloted`, `Placed and left`, `Autonomous`, `Orbital`, `Crowd`, or `None (modelled)`. A method gets one circle per coupling. `None (modelled)` sits in the Autonomous wedge. Without this column, the Body / Extended body / External sensor ticks are used instead. |
 | `Matter`, `Form`, `Meaning` | `TRUE`/`FALSE`: the ring the circles sit in. Two ticked rings put the circle on the line between them; all three put it in Form. (An older single `Register` column with text such as `Matter, Form` still works.) |
-| `Inference` | `Direct`, `Derived`, `Inferred` or `Predicted`: the outline of the circle (white, blue, orange, dashed purple). Empty means Direct. |
+| `Inference` | `Direct`, `Derived`, `Inferred` or `Modelled`: the outline of the circle (white, blue, orange, dashed purple). Empty means Direct. |
 | `Interpreted by` | For `Inferred` rows: `Machine` gives a single orange ring; `Human` or `Human + machine` gives a double orange ring (inferred by people). |
 | `Points of view` | Shown under "Points of view". Text after `Body:`, `Extended body:`, `External sensor:`, `Piloted:` or `No sensor:` is split into one line each, with its colour. |
 | `Lens` | Shown in the panel. |
@@ -54,7 +54,7 @@ Methods are numbered in row order. Rows that cannot be placed, such as a row wit
 ## How the map works
 
 - **Placement.** Angle shows coupling to the body, clockwise from Body (top) through Worn, Carried, Tethered, Piloted, Placed and left, Autonomous and Orbital to Crowd, each in a 40° wedge. The inner ring groups them: Body (Crowd, Body, Worn), Extended body (Carried, Tethered, Piloted) and External sensor (Placed and left, Autonomous, Orbital). Distance from the centre shows the register: Matter, Form and Meaning. Circles are spaced out automatically, leaning towards the method's other couplings so the lines between them stay short. Circle size is set by `DOT` and the ring and wedge geometry by `R`, `REG` and `COUPLINGS` at the top of `js/app.js`.
-- **Outline** shows inference: white Direct, blue Derived, orange Inferred by a machine, double orange Inferred by people, dashed purple Predicted. The legend sits bottom left.
+- **Outline** shows inference: white Direct, blue Derived, orange Inferred by a machine, double orange Inferred by people, dashed purple Modelled. The legend sits bottom left.
 - **Dotted lines** join the circles of one method on several couplings. They are faint until you hover over or open that method.
 - **Explore mode.** The side panel lists every method by number. Hovering a circle shows a label card; clicking a circle (or a row in the list) opens that method in the panel. Click the circle again, click empty map, press × or press Esc to go back to the list. ‹ › step through the methods. On phones the panel becomes a bottom sheet that opens only for a method.
 - **Search.** The box next to the zoom buttons searches every column of every method once you type two or more letters. Matching circles are highlighted the way clicked circles are, and in Explore the list shows only the matches. Esc clears it.
