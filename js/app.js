@@ -462,7 +462,12 @@
     if (!S.sel) return renderIndexPanel();
     const t = S.byId[S.sel];
     el.panel.setAttribute('aria-label', t.name);
-    const rows = [];
+    const rows = [
+      ['Register', regLabel(t)],
+      ['Inference', INFERENCE[t.inference].label],
+      ['Coupling', t.couplings.map((k) => COUP[k].label).join(', ')],
+      ['Lens', t.lens || '—'],
+    ];
     if (t.limitation) rows.push(['Limitation', t.limitation]);
     t.extras.forEach((e) => rows.push([e.label, e.value]));
     el.body.innerHTML = `
@@ -477,13 +482,7 @@
       <div class="p-title"><h2 tabindex="-1" id="pTitle">${esc(t.name)}</h2></div>
       ${t.image ? `<figure class="p-img"><a href="${esc(t.image)}" target="_blank" rel="noopener"><img src="${esc(imageSrc(t.image))}" alt="${esc(t.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"></a>${t.credit ? `<figcaption>${esc(t.credit)}</figcaption>` : ''}</figure>` : ''}
       ${t.captured ? `<p class="p-desc">${esc(t.captured)}</p>` : ''}
-      <div class="cells">
-        <div class="cell"><span class="lbl">Register</span><span class="val">${regLabel(t)}</span></div>
-        <div class="cell"><span class="lbl">Inference</span><span class="val">${INFERENCE[t.inference].label}</span></div>
-        <div class="cell"><span class="lbl">Coupling</span><span class="val">${t.couplings.map((k) => esc(COUP[k].label)).join(', ')}</span></div>
-        <div class="cell"><span class="lbl">Lens</span><span class="val">${esc(t.lens || '—')}</span></div>
-      </div>
-      ${rows.length ? `<div>${rows.map(([k, v]) => `<div class="row"><span class="lbl">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>` : ''}
+      <div>${rows.map(([k, v]) => `<div class="row"><span class="lbl">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>
       ${t.pov.length ? `<div class="pov"><strong>Points of view</strong>${t.pov.map((p) => `<div class="pov-line"><i style="background:${p.col || '#4A4A4A'}"></i><span>${p.label ? `<strong>${esc(p.label)}:</strong> ` : ''}${esc(p.text)}</span></div>`).join('')}</div>` : ''}
       ${t.biblio.length ? `<div class="p-refs"><span class="lbl">Bibliography</span>${biblioList(t.biblio)}</div>` : ''}
     `;
